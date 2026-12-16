@@ -154,8 +154,13 @@ public class LoggerInterceptor implements Interceptor
         try
         {
             final Request copy = request.newBuilder().build();
+            okhttp3.RequestBody requestBody = copy.body();
+            if (requestBody == null)
+            {
+                return "";
+            }
             final Buffer buffer = new Buffer();
-            copy.body().writeTo(buffer);
+            requestBody.writeTo(buffer);
             return buffer.readUtf8();
         } catch (final IOException e)
         {

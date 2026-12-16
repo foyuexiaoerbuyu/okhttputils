@@ -10,7 +10,6 @@ import java.util.Map;
 import okhttp3.MediaType;
 import okhttp3.Request;
 import okhttp3.RequestBody;
-import okhttp3.internal.http.HttpMethod;
 
 /**
  * Created by zhy on 16/2/23.
@@ -35,7 +34,7 @@ public class OtherRequest extends OkHttpRequest
     @Override
     protected RequestBody buildRequestBody()
     {
-        if (requestBody == null && TextUtils.isEmpty(content) && HttpMethod.requiresRequestBody(method))
+        if (requestBody == null && TextUtils.isEmpty(content) && requiresRequestBody(method))
         {
             Exceptions.illegalArgument("requestBody and content can not be null in method:" + method);
         }
@@ -46,6 +45,12 @@ public class OtherRequest extends OkHttpRequest
         }
 
         return requestBody;
+    }
+
+    private static boolean requiresRequestBody(String method)
+    {
+        return "POST".equals(method) || "PUT".equals(method)
+                || "PATCH".equals(method) || "DELETE".equals(method);
     }
 
     @Override

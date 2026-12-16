@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 /**
  * Created by zhy on 15/12/15.
@@ -46,8 +47,13 @@ public abstract class FileCallBack extends Callback<File>
         FileOutputStream fos = null;
         try
         {
-            is = response.body().byteStream();
-            final long total = response.body().contentLength();
+            ResponseBody responseBody = response.body();
+            if (responseBody == null)
+            {
+                throw new IOException("response body is null");
+            }
+            is = responseBody.byteStream();
+            final long total = responseBody.contentLength();
 
             long sum = 0;
 

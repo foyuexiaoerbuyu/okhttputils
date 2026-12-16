@@ -1,420 +1,257 @@
-# okhttp-utils
+# okhttp-utils（升级版 fork）
 
->由于个人原因，现已停止维护。
+对 OkHttp 的封装库。本仓库基于原项目 [hongyangAndroid/okhttp-utils](https://github.com/hongyangAndroid/okhttp-utils)（作者 zhy）升级维护，原项目已停止维护。
 
-对okhttp的封装类，okhttp见：[https://github.com/square/okhttp](https://github.com/square/okhttp).
+> 升级后适配信息：
+> - OkHttp `4.12.0`
+> - minSdk `21`，compileSdk `34`，Java 8
+> - Android Gradle Plugin `8.6.0` / Gradle `8.11.1` / JDK `17` 构建
+> - 版本号 `2.7.0`
 
-目前对应okhttp版本`3.3.1`.
+## 引入方式
 
-## 用法
+> 注意：旧版发布到 JCenter/Bintray 的坐标 `com.zhy:okhttputils:2.6.2` 已随 JCenter 关停而失效。
 
-* Android Studio
-	
-	```
-	compile 'com.zhy:okhttputils:2.6.2'
-	```
-	
-* Eclipse
-	
-	下载最新jar:[okhttputils-2\_6\_2.jar](okhttputils-2_6_2.jar?raw=true)
+### 方式一：直接使用 Release AAR
 
-	注：需要同时导入okhttp和okio的jar，下载见：[https://github.com/square/okhttp](https://github.com/square/okhttp).
-	
+1. 在 GitHub Release 下载 `okhttputils-2.7.0.aar`，放入你工程的 `app/libs/` 目录。
+2. 在模块 `build.gradle` 中引入 AAR 与 OkHttp 依赖（AAR 本身不打包 OkHttp，需显式声明）：
 
-## 目前对以下需求进行了封装
-* 一般的get请求
-* 一般的post请求
-* 基于Http Post的文件上传（类似表单）
-* 文件下载/加载图片
-* 上传下载的进度回调
-* 支持取消某个请求
-* 支持自定义Callback
-* 支持HEAD、DELETE、PATCH、PUT
-* 支持session的保持
-* 支持自签名网站https的访问，提供方法设置下证书就行
-
-## 配置OkhttpClient
-
-默认情况下，将直接使用okhttp默认的配置生成OkhttpClient，如果你有任何配置，记得在Application中调用`initClient`方法进行设置。
-
-```java
-public class MyApplication extends Application
-{	
-	@Override
-    public void onCreate()
-    {
-        super.onCreate();
-
-        OkHttpClient okHttpClient = new OkHttpClient.Builder()
-//                .addInterceptor(new LoggerInterceptor("TAG"))
-                  .connectTimeout(10000L, TimeUnit.MILLISECONDS)
-                  .readTimeout(10000L, TimeUnit.MILLISECONDS)
-                  //其他配置
-                 .build();
-                 
-        OkHttpUtils.initClient(okHttpClient);
-
+```gradle
+android {
+    // ...
+    repositories {
+        flatDir { dirs 'libs' }
     }
 }
+
+dependencies {
+    implementation(name: 'okhttputils-2.7.0', ext: 'aar')
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+}
 ```
-别忘了在AndroidManifest中设置。
 
-## 对于Cookie(包含Session)
+### 方式二：JitPack（可选，后续发布）
 
-对于cookie一样，直接通过cookiejar方法配置，参考上面的配置过程。
+待打 Tag 后，可通过 JitPack 依赖：
 
+```gradle
+repositories {
+    maven { url 'https://www.jitpack.io' }
+}
+dependencies {
+    implementation 'com.github.<你的用户名>:okhttputils:<Tag>'
+}
 ```
-CookieJarImpl cookieJar = new CookieJarImpl(new PersistentCookieStore(getApplicationContext()));
+
+## 功能
+
+* 一般的 GET / POST 请求
+* 表单文件上传
+* 文件下载、图片加载
+* 上传 / 下载进度回调
+* 取消单个请求、按 Tag 取消请求
+* 自定义 Callback
+* 支持 HEAD、DELETE、PATCH、PUT
+* Session / Cookie 保持
+* 自签名 HTTPS 证书配置
+
+## 配置 OkHttpClient
+
+默认使用 OkHttp 默认配置生成客户端；如需自定义，在 `Application` 中调用 `initClient`：
+
+```java
 OkHttpClient okHttpClient = new OkHttpClient.Builder()
-          .cookieJar(cookieJar)
-          //其他配置
-         .build();
-                 
+        .connectTimeout(10000L, TimeUnit.MILLISECONDS)
+        .readTimeout(10000L, TimeUnit.MILLISECONDS)
+        .build();
+
 OkHttpUtils.initClient(okHttpClient);
 ```
-目前项目中包含：
 
-* PersistentCookieStore //持久化cookie
-* SerializableHttpCookie //持久化cookie
-* MemoryCookieStore //cookie信息存在内存中
+## Cookie
 
-如果遇到问题，欢迎反馈，当然也可以自己实现CookieJar接口，编写cookie管理相关代码。
-
-此外，对于持久化cookie还可以使用[https://github.com/franmontiel/PersistentCookieJar](https://github.com/franmontiel/PersistentCookieJar).
-
-相当于框架中只是提供了几个实现类，你可以自行定制或者选择使用。
-
-## 对于Log
-
-初始化OkhttpClient时，通过设置拦截器实现，框架中提供了一个`LoggerInterceptor `，当然你可以自行实现一个Interceptor 。
-
-```
- OkHttpClient okHttpClient = new OkHttpClient.Builder()
-       .addInterceptor(new LoggerInterceptor("TAG"))
-        //其他配置
+```java
+CookieJarImpl cookieJar = new CookieJarImpl(new PersistentCookieStore(getApplicationContext()));
+OkHttpClient okHttpClient = new OkHttpClient.Builder()
+        .cookieJar(cookieJar)
         .build();
 OkHttpUtils.initClient(okHttpClient);
 ```
 
+内置实现：`PersistentCookieStore`、`SerializableHttpCookie`、`MemoryCookieStore`；也可自行实现 `CookieJar`。
 
-## 对于Https
+## 日志
 
-依然是通过配置即可，框架中提供了一个类`HttpsUtils`
+通过拦截器配置：
 
-* 设置可访问所有的https网站
-
+```java
+OkHttpClient okHttpClient = new OkHttpClient.Builder()
+        .addInterceptor(new LoggerInterceptor("TAG"))
+        .build();
+OkHttpUtils.initClient(okHttpClient);
 ```
-HttpsUtils.SSLParams sslParams = HttpsUtils.getSslSocketFactory(null, null, null);
+
+## HTTPS
+
+> **安全警告**：`HttpsUtils.getSslSocketFactory(null, null, null)` 会信任所有证书，仅可用于调试，切勿在生产环境使用。生产环境请传入服务器证书做单向校验，或配置双向认证。
+
+```java
+HttpsUtils.SSLParams sslParams = HttpsUtils.getSslSocketFactory(证书的 inputstream, null, null);
 OkHttpClient okHttpClient = new OkHttpClient.Builder()
         .sslSocketFactory(sslParams.sSLSocketFactory, sslParams.trustManager)
-         //其他配置
-         .build();
+        .build();
 OkHttpUtils.initClient(okHttpClient);
 ```
 
-* 设置具体的证书
+## 常用用法
 
-```
-HttpsUtils.SSLParams sslParams = HttpsUtils.getSslSocketFactory(证书的inputstream, null, null);
-OkHttpClient okHttpClient = new OkHttpClient.Builder()
-        .sslSocketFactory(sslParams.sSLSocketFactory, sslParams.trustManager))
-         //其他配置
-         .build();
-OkHttpUtils.initClient(okHttpClient);
-```
-
-* 双向认证
-
-```
-HttpsUtils.getSslSocketFactory(
-	证书的inputstream, 
-	本地证书的inputstream, 
-	本地证书的密码)
-```
-
-同样的，框架中只是提供了几个实现类，你可以自行实现`SSLSocketFactory`，传入sslSocketFactory即可。
-
-##其他用法示例
-
-### GET请求
+### GET
 
 ```java
-String url = "http://www.csdn.net/";
-OkHttpUtils
-    .get()
-    .url(url)
-    .addParams("username", "hyman")
-    .addParams("password", "123")
-    .build()
-    .execute(new StringCallback()
-	        {
-	            @Override
-	            public void onError(Request request, Exception e)
-	            {
-	                
-	            }
-	
-	            @Override
-	            public void onResponse(String response)
-	            {
-	
-	            }
-	        });
+OkHttpUtils.get()
+        .url(url)
+        .addParams("username", "hyman")
+        .build()
+        .execute(new StringCallback() {
+            @Override
+            public void onError(Call call, Exception e, int id) { }
+
+            @Override
+            public void onResponse(String response, int id) { }
+        });
 ```
 
-### POST请求
+### POST 表单
 
 ```java
- OkHttpUtils
-    .post()
-    .url(url)
-    .addParams("username", "hyman")
-    .addParams("password", "123")
-    .build()
-    .execute(callback);
-
+OkHttpUtils.post()
+        .url(url)
+        .addParams("username", "hyman")
+        .addParams("password", "123")
+        .build()
+        .execute(callback);
 ```
 
-### Post JSON
+### POST JSON
 
 ```java
-  OkHttpUtils
-    .postString()
-    .url(url)
-    .content(new Gson().toJson(new User("zhy", "123")))
-     .mediaType(MediaType.parse("application/json; charset=utf-8"))
-    .build()
-    .execute(new MyStringCallback());
+OkHttpUtils.postString()
+        .url(url)
+        .content(new Gson().toJson(new User("zhy", "123")))
+        .mediaType(MediaType.parse("application/json; charset=utf-8"))
+        .build()
+        .execute(new MyStringCallback());
 ```
 
-提交一个Gson字符串到服务器端，注意：传递JSON的时候，不要通过addHeader去设置contentType，而使用`.mediaType(MediaType.parse("application/json; charset=utf-8"))`.。
-
-### Post File
+### 上传文件（表单）
 
 ```java
- OkHttpUtils
-	.postFile()
-	.url(url)
-	.file(file)
-	.build()
-	.execute(new MyStringCallback());
+OkHttpUtils.post()
+        .addFile("mFile", "messenger_01.png", file)
+        .url(url)
+        .build()
+        .execute(new MyStringCallback());
 ```
-将文件作为请求体，发送到服务器。
-
-
-### Post表单形式上传文件
-
-```java
-OkHttpUtils.post()//
-    .addFile("mFile", "messenger_01.png", file)//
-    .addFile("mFile", "test1.txt", file2)//
-    .url(url)
-    .params(params)//
-    .headers(headers)//
-    .build()//
-    .execute(new MyStringCallback());
-```
-
-支持单个多个文件，`addFile`的第一个参数为文件的key，即类别表单中`<input type="file" name="mFile"/>`的name属性。
-
-### 自定义CallBack
-
-目前内部包含`StringCallBack`,`FileCallBack`,`BitmapCallback`，可以根据自己的需求去自定义Callback，例如希望回调User对象：
-
-```java
-public abstract class UserCallback extends Callback<User>
-{
-    @Override
-    public User parseNetworkResponse(Response response) throws IOException
-    {
-        String string = response.body().string();
-        User user = new Gson().fromJson(string, User.class);
-        return user;
-    }
-}
-
- OkHttpUtils
-    .get()//
-    .url(url)//
-    .addParams("username", "hyman")//
-    .addParams("password", "123")//
-    .build()//
-    .execute(new UserCallback()
-    {
-        @Override
-        public void onError(Request request, Exception e)
-        {
-            mTv.setText("onError:" + e.getMessage());
-        }
-
-        @Override
-        public void onResponse(User response)
-        {
-            mTv.setText("onResponse:" + response.username);
-        }
-    });
-
-```
-
-通过`parseNetworkResponse `回调的response进行解析，该方法运行在子线程，所以可以进行任何耗时操作，详细参见sample。
-
 
 ### 下载文件
 
 ```java
- OkHttpUtils//
-	.get()//
-	.url(url)//
-	.build()//
-	.execute(new FileCallBack(Environment.getExternalStorageDirectory().getAbsolutePath(), "gson-2.2.1.jar")//
-	{
-	    @Override
-	    public void inProgress(float progress)
-	    {
-	        mProgressBar.setProgress((int) (100 * progress));
-	    }
-	
-	    @Override
-	    public void onError(Request request, Exception e)
-	    {
-	        Log.e(TAG, "onError :" + e.getMessage());
-	    }
-	
-	    @Override
-	    public void onResponse(File file)
-	    {
-	        Log.e(TAG, "onResponse :" + file.getAbsolutePath());
-	    }
-	});
+OkHttpUtils.get()
+        .url(url)
+        .build()
+        .execute(new FileCallBack(dirPath, "gson-2.2.1.jar") {
+            @Override
+            public void inProgress(float progress, long total, int id) { }
+
+            @Override
+            public void onError(Call call, Exception e, int id) { }
+
+            @Override
+            public void onResponse(File file, int id) { }
+        });
 ```
-
-注意下载文件可以使用`FileCallback`，需要传入文件需要保存的文件夹以及文件名。
-
 
 ### 显示图片
 
 ```java
- OkHttpUtils
-    .get()//
-    .url(url)//
-    .build()//
-    .execute(new BitmapCallback()
-    {
-        @Override
-        public void onError(Request request, Exception e)
-        {
-            mTv.setText("onError:" + e.getMessage());
-        }
+OkHttpUtils.get()
+        .url(url)
+        .build()
+        .execute(new BitmapCallback() {
+            @Override
+            public void onError(Call call, Exception e, int id) { }
 
-        @Override
-        public void onResponse(Bitmap bitmap)
-        {
-            mImageView.setImageBitmap(bitmap);
-        }
-    });
+            @Override
+            public void onResponse(Bitmap bitmap, int id) { }
+        });
 ```
 
-显示图片，回调传入`BitmapCallback`即可。
-
-
-### 上传下载的进度显示
+### 进度回调
 
 ```java
-new Callback<T>()
-{
-    //...
+new Callback<T>() {
     @Override
-    public void inProgress(float progress)
-    {
-       //use progress: 0 ~ 1
+    public void inProgress(float progress, long total, int id) {
+        // progress: 0 ~ 1
     }
 }
 ```
 
-callback回调中有`inProgress `方法，直接复写即可。
-
-### HEAD、DELETE、PUT、PATCH
+### HEAD / DELETE / PUT / PATCH
 
 ```java
-
-OkHttpUtils
-     .put()//also can use delete() ,head() , patch()
-     .requestBody(RequestBody.create(null, "may be something"))//
-     .build()//
-     .execute(new MyStringCallback());
+OkHttpUtils.put()
+        .url(url)
+        .requestBody(RequestBody.create(null, "may be something"))
+        .build()
+        .execute(new MyStringCallback());
 ```
 
-如果需要requestBody，例如：PUT、PATCH，自行构造进行传入。
-
-
-
-### 同步的请求
-
-```
- Response response = OkHttpUtils
-    .get()//
-    .url(url)//
-    .tag(this)//
-    .build()//
-    .execute();
-```
-
-execute方法不传入callback即为同步的请求，返回Response。
-
-
-### 取消单个请求
+### 同步请求
 
 ```java
- RequestCall call = OkHttpUtils.get().url(url).build();
- call.cancel();
- 
+Response response = OkHttpUtils.get()
+        .url(url)
+        .tag(this)
+        .build()
+        .execute();
 ```
 
-### 根据tag取消请求
+### 取消请求
 
-目前对于支持的方法都添加了最后一个参数`Object tag`，取消则通过` OkHttpUtils.cancelTag(tag)`执行。
+```java
+RequestCall call = OkHttpUtils.get().url(url).build();
+call.cancel();
 
-例如：在Activity中，当Activity销毁取消请求：
-
+// 按 Tag 批量取消
+OkHttpUtils.cancelTag(this);
 ```
-OkHttpUtils
-    .get()//
-    .url(url)//
-    .tag(this)//
-    .build()//
-
-@Override
-protected void onDestroy()
-{
-    super.onDestroy();
-    //可以取消同一个tag的
-    OkHttpUtils.cancelTag(this);//取消以Activity.this作为tag的请求
-}
-```
-比如，当前Activity页面所有的请求以Activity对象作为tag，可以在onDestory里面统一取消。
 
 ## 混淆
 
-```
-#okhttputils
+```proguard
+# okhttputils
 -dontwarn com.zhy.http.**
--keep class com.zhy.http.**{*;}
+-keep class com.zhy.http.** { *; }
 
-
-#okhttp
+# OkHttp
 -dontwarn okhttp3.**
--keep class okhttp3.**{*;}
+-keep class okhttp3.** { *; }
 
-
-#okio
+# Okio
 -dontwarn okio.**
--keep class okio.**{*;}
-
-
+-keep class okio.** { *; }
 ```
 
+## 本地构建
 
+```bash
+# 需要 JDK 17
+./gradlew :okhttputils:assembleRelease
+# 产物：okhttputils/build/outputs/aar/okhttputils-release.aar
+```
 
+## 许可
 
-
-
+继承原项目 LICENSE（Apache License 2.0）。本 fork 的修改部分同样按该许可证发布；再次分发请保留原始版权声明。

@@ -7,3 +7,10 @@
 /build
 /captures
 /okhttp3*
+
+# Legacy release binaries
+/*.jar
+/*.zip
+# Built AAR artifacts
+/**/build/outputs/aar/*.aar
+/dist/*.aar
