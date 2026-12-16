@@ -1,6 +1,6 @@
 # okhttputils
--dontwarn com.zhy.http.**
--keep class com.zhy.http.** { *; }
+-dontwarn com.github.foyuexiaoerbuyu.okhttputils.**
+-keep class com.github.foyuexiaoerbuyu.okhttputils.** { *; }
 
 # OkHttp
 -dontwarn okhttp3.**

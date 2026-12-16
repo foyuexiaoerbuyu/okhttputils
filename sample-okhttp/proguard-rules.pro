@@ -102,21 +102,15 @@
     public static <fields>;
 }
 
-#MPermission
--dontwarn com.zhy.m.**
--keep class com.zhy.m.** {*;}
--keep interface com.zhy.m.** { *; }
--keep class **$$PermissionProxy { *; }
-
 #okio
 -dontwarn okio.**
 -keep class okio.**{*;}
 -keep interface okio.**{*;}
 
 #okhttputils
--dontwarn com.zhy.http.**
--keep class com.zhy.http.**{*;}
--keep interface com.zhy.http.**{*;}
+-dontwarn com.github.foyuexiaoerbuyu.okhttputils.**
+-keep class com.github.foyuexiaoerbuyu.okhttputils.**{*;}
+-keep interface com.github.foyuexiaoerbuyu.okhttputils.**{*;}
 
 #okhttp
 -dontwarn okhttp3.**

@@ -1,12 +1,12 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace 'com.zhy.sample_okhttp'
+    namespace 'com.github.foyuexiaoerbuyu.sample'
     compileSdkVersion 34
     buildToolsVersion "34.0.0"
 
     defaultConfig {
-        applicationId "com.zhy.sample_okhttp"
+        applicationId "com.github.foyuexiaoerbuyu.sample"
         minSdkVersion 21
         targetSdkVersion 34
         versionCode 1

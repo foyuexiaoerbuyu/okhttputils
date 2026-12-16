@@ -6,16 +6,38 @@
 > - OkHttp `4.12.0`
 > - minSdk `21`，compileSdk `34`，Java 8
 > - Android Gradle Plugin `8.6.0` / Gradle `8.11.1` / JDK `17` 构建
-> - 版本号 `2.7.0`
+> - 版本号 `3.0.0`
+> - 包名已从旧 `com.zhy.http.okhttp` 迁移到 `com.github.foyuexiaoerbuyu.okhttputils`（`3.0.0` 为不兼容版本，旧包名类不再提供）
 
 ## 引入方式
 
 > 注意：旧版发布到 JCenter/Bintray 的坐标 `com.zhy:okhttputils:2.6.2` 已随 JCenter 关停而失效。
 
-### 方式一：直接使用 Release AAR
+### 方式一：JitPack（推荐，`3.0.0` 起）
 
-1. 在 GitHub Release 下载 `okhttputils-2.7.0.aar`，放入你工程的 `app/libs/` 目录。
-2. 在模块 `build.gradle` 中引入 AAR 与 OkHttp 依赖（AAR 本身不打包 OkHttp，需显式声明）：
+```gradle
+repositories {
+    maven { url 'https://www.jitpack.io' }
+}
+
+dependencies {
+    implementation 'com.github.foyuexiaoerbuyu:okhttputils:v3.0.0'
+}
+```
+
+> JitPack 会通过 pom 自动传递 OkHttp `4.12.0`，无需再手动声明；若你的工程已自行引入 OkHttp，版本以工程声明为准。
+
+源码包名：
+
+```java
+import com.github.foyuexiaoerbuyu.okhttputils.OkHttpUtils;
+import com.github.foyuexiaoerbuyu.okhttputils.callback.StringCallback;
+// 其余类同包名前缀 com.github.foyuexiaoerbuyu.okhttputils.*
+```
+
+### 方式二：直接使用 Release AAR（历史 `2.7.0`）
+
+早期 `2.7.0` 提供离线 AAR：在 GitHub Release 下载 `okhttputils-2.7.0.aar`，放入 `app/libs/` 目录后在模块 `build.gradle` 引入（AAR 本身不打包 OkHttp，需显式声明）：
 
 ```gradle
 android {
@@ -28,19 +50,6 @@ android {
 dependencies {
     implementation(name: 'okhttputils-2.7.0', ext: 'aar')
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
-}
-```
-
-### 方式二：JitPack（可选，后续发布）
-
-待打 Tag 后，可通过 JitPack 依赖：
-
-```gradle
-repositories {
-    maven { url 'https://www.jitpack.io' }
-}
-dependencies {
-    implementation 'com.github.<你的用户名>:okhttputils:<Tag>'
 }
 ```
 
@@ -232,8 +241,8 @@ OkHttpUtils.cancelTag(this);
 
 ```proguard
 # okhttputils
--dontwarn com.zhy.http.**
--keep class com.zhy.http.** { *; }
+-dontwarn com.github.foyuexiaoerbuyu.okhttputils.**
+-keep class com.github.foyuexiaoerbuyu.okhttputils.** { *; }
 
 # OkHttp
 -dontwarn okhttp3.**
