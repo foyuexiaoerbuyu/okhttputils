@@ -1,6 +1,6 @@
 # 发布指南（Pure-Java / JVM 版）
 
-## 当前版本：3.0.0（分支 `pure-java`）
+## 当前版本：3.0.0-jvm（分支 `pure-java`，Tag `v3.0.0-jvm`）
 
 - 模块类型：Gradle `java-library`，产物为标准 `jar`（含 sources jar）
 - Maven 坐标：
@@ -18,7 +18,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.foyuexiaoerbuyu:okhttputils:pure-java-SNAPSHOT'
+    implementation 'com.github.foyuexiaoerbuyu:okhttputils:v3.0.0-jvm'
 }
 ```
 

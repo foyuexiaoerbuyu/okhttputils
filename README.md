@@ -19,11 +19,11 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.foyuexiaoerbuyu:okhttputils:pure-java-SNAPSHOT'
+    implementation 'com.github.foyuexiaoerbuyu:okhttputils:v3.0.0-jvm'
 }
 ```
 
-> 打 Tag 后可把版本换成对应 Tag（如 `v3.0.0-jvm`）。JitPack 通过 pom 自动传递 OkHttp `4.12.0`；若工程已自行引入 OkHttp，版本以工程声明为准。
+> 若想跟踪分支最新代码，也可用 `pure-java-SNAPSHOT`。JitPack 通过 pom 自动传递 OkHttp `4.12.0`；若工程已自行引入 OkHttp，版本以工程声明为准。
 
 ### Maven
 
