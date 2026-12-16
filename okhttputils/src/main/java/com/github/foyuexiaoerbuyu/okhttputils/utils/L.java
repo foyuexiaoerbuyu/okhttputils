@@ -1,21 +1,22 @@
 package com.github.foyuexiaoerbuyu.okhttputils.utils;
 
-import android.util.Log;
-
 /**
- * Created by zhy on 15/11/6.
+ * Minimal logger backed by System.err.
  */
 public class L
 {
     private static boolean debug = false;
 
+    public static void setDebug(boolean debug)
+    {
+        L.debug = debug;
+    }
+
     public static void e(String msg)
     {
         if (debug)
         {
-            Log.e("OkHttp", msg);
+            System.err.println("OkHttp: " + msg);
         }
     }
-
 }
-

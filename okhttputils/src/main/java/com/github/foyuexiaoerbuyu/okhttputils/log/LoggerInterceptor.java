@@ -1,8 +1,5 @@
 package com.github.foyuexiaoerbuyu.okhttputils.log;
 
-import android.text.TextUtils;
-import android.util.Log;
-
 import java.io.IOException;
 
 import okhttp3.Headers;
@@ -25,7 +22,7 @@ public class LoggerInterceptor implements Interceptor
 
     public LoggerInterceptor(String tag, boolean showResponse)
     {
-        if (TextUtils.isEmpty(tag))
+        if (isEmpty(tag))
         {
             tag = TAG;
         }
@@ -52,14 +49,14 @@ public class LoggerInterceptor implements Interceptor
         try
         {
             //===>response log
-            Log.e(tag, "========response'log=======");
+            log("========response'log=======");
             Response.Builder builder = response.newBuilder();
             Response clone = builder.build();
-            Log.e(tag, "url : " + clone.request().url());
-            Log.e(tag, "code : " + clone.code());
-            Log.e(tag, "protocol : " + clone.protocol());
-            if (!TextUtils.isEmpty(clone.message()))
-                Log.e(tag, "message : " + clone.message());
+            log("url : " + clone.request().url());
+            log("code : " + clone.code());
+            log("protocol : " + clone.protocol());
+            if (!isEmpty(clone.message()))
+                log("message : " + clone.message());
 
             if (showResponse)
             {
@@ -69,23 +66,23 @@ public class LoggerInterceptor implements Interceptor
                     MediaType mediaType = body.contentType();
                     if (mediaType != null)
                     {
-                        Log.e(tag, "responseBody's contentType : " + mediaType.toString());
+                        log("responseBody's contentType : " + mediaType.toString());
                         if (isText(mediaType))
                         {
                             String resp = body.string();
-                            Log.e(tag, "responseBody's content : " + resp);
+                            log("responseBody's content : " + resp);
 
                             body = ResponseBody.create(mediaType, resp);
                             return response.newBuilder().body(body).build();
                         } else
                         {
-                            Log.e(tag, "responseBody's content : " + " maybe [file part] , too large too print , ignored!");
+                            log("responseBody's content : " + " maybe [file part] , too large too print , ignored!");
                         }
                     }
                 }
             }
 
-            Log.e(tag, "========response'log=======end");
+            log("========response'log=======end");
         } catch (Exception e)
         {
 //            e.printStackTrace();
@@ -101,12 +98,12 @@ public class LoggerInterceptor implements Interceptor
             String url = request.url().toString();
             Headers headers = request.headers();
 
-            Log.e(tag, "========request'log=======");
-            Log.e(tag, "method : " + request.method());
-            Log.e(tag, "url : " + url);
+            log("========request'log=======");
+            log("method : " + request.method());
+            log("url : " + url);
             if (headers != null && headers.size() > 0)
             {
-                Log.e(tag, "headers : " + headers.toString());
+                log("headers : " + headers.toString());
             }
             RequestBody requestBody = request.body();
             if (requestBody != null)
@@ -114,21 +111,31 @@ public class LoggerInterceptor implements Interceptor
                 MediaType mediaType = requestBody.contentType();
                 if (mediaType != null)
                 {
-                    Log.e(tag, "requestBody's contentType : " + mediaType.toString());
+                    log("requestBody's contentType : " + mediaType.toString());
                     if (isText(mediaType))
                     {
-                        Log.e(tag, "requestBody's content : " + bodyToString(request));
+                        log("requestBody's content : " + bodyToString(request));
                     } else
                     {
-                        Log.e(tag, "requestBody's content : " + " maybe [file part] , too large too print , ignored!");
+                        log("requestBody's content : " + " maybe [file part] , too large too print , ignored!");
                     }
                 }
             }
-            Log.e(tag, "========request'log=======end");
+            log("========request'log=======end");
         } catch (Exception e)
         {
 //            e.printStackTrace();
         }
+    }
+
+    private void log(String msg)
+    {
+        System.err.println(tag + ": " + msg);
+    }
+
+    private static boolean isEmpty(String s)
+    {
+        return s == null || s.isEmpty();
     }
 
     private boolean isText(MediaType mediaType)

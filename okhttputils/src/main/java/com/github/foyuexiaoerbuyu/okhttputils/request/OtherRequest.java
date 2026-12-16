@@ -1,7 +1,5 @@
 package com.github.foyuexiaoerbuyu.okhttputils.request;
 
-import android.text.TextUtils;
-
 import com.github.foyuexiaoerbuyu.okhttputils.OkHttpUtils;
 import com.github.foyuexiaoerbuyu.okhttputils.utils.Exceptions;
 
@@ -34,12 +32,12 @@ public class OtherRequest extends OkHttpRequest
     @Override
     protected RequestBody buildRequestBody()
     {
-        if (requestBody == null && TextUtils.isEmpty(content) && requiresRequestBody(method))
+        if (requestBody == null && (content == null || content.isEmpty()) && requiresRequestBody(method))
         {
             Exceptions.illegalArgument("requestBody and content can not be null in method:" + method);
         }
 
-        if (requestBody == null && !TextUtils.isEmpty(content))
+        if (requestBody == null && content != null && !content.isEmpty())
         {
             requestBody = RequestBody.create(MEDIA_TYPE_PLAIN, content);
         }
