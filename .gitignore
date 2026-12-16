@@ -1,16 +1,31 @@
+# Gradle / build outputs
 .gradle
-/local.properties
-/.idea/
-/.idea/workspace.xml
-/.idea/libraries
-.DS_Store
-/build
-/captures
-/okhttp3*
+build/
+**/build/
 
-# Legacy release binaries
+# Local SDK config
+local.properties
+
+# IDE: Android Studio / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# OS / misc
+.DS_Store
+captures/
+okhttp3*
+
+# Legacy release binaries (root-level only; wrapper jar is kept under gradle/)
 /*.jar
 /*.zip
-# Built AAR artifacts
-/**/build/outputs/aar/*.aar
+
+# Built artifacts
+**/build/outputs/aar/*.aar
 /dist/*.aar
+*.apk
+*.apks
+
+# Logs
+*.log
